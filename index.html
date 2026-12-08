@@ -155,11 +155,84 @@ background-size:130px 120px,170px 160px,110px 130px,190px 170px}
 .star-added{position:absolute;width:14px;height:14px;background:#f8e6a8;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);filter:drop-shadow(0 0 8px #fff0ae);animation:panelIn .5s ease}
 .star-sky-card .call-status{color:#f7dce8}
 @media(max-width:680px){.lily-garden-grid{grid-template-columns:repeat(2,1fr)}.star-form{flex-direction:column}}
+.song-btn {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 13px;
+  border: 1px solid #e8a9c1;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #ffe2ed, #fff5f8);
+  color: #85435f;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: .3s;
+}
 
+.song-btn:hover {
+  transform: translateY(-3px);
+  background: #f8c5d9;
+  box-shadow: 0 5px 15px #e8a9c155;
+}
 </style>
 </head>
 <body>
-
+  <audio id="song0" src="songs/anxiety.mp3"></audio>
+  <audio id="song1" src="songs/harvaght-ke-boodi.mp3"></audio>
+  <audio id="song2" src="songs/fekr-mikone-tanhast.mp3"></audio>
+  
+  <script>
+  const songs = [
+    document.getElementById("song0"),
+    document.getElementById("song1"),
+    document.getElementById("song2")
+  ];
+  
+  const songNames = [
+    "ANXIETY",
+    "HARVAGHT KE BOODI",
+    "FEKR MIKONE TANHAST"
+  ];
+  
+  let currentSong = -1;
+  
+  async function playSong(index) {
+    const selectedSong = songs[index];
+  
+    if (currentSong === index && !selectedSong.paused) {
+      selectedSong.pause();
+      document.getElementById("songStatus").textContent =
+        "پخش متوقف شد";
+      return;
+    }
+  
+    songs.forEach(song => {
+      song.pause();
+      song.currentTime = 0;
+    });
+  
+    currentSong = index;
+  
+    try {
+      await selectedSong.play();
+      document.getElementById("songStatus").textContent =
+        "در حال پخش: " + songNames[index];
+    } catch (error) {
+      document.getElementById("songStatus").textContent =
+        "فایل آهنگ پیدا نشد یا قابل پخش نیست.";
+    }
+  }
+  
+  songs.forEach((song, index) => {
+    song.addEventListener("ended", () => {
+      if (currentSong === index) {
+        document.getElementById("songStatus").textContent =
+          "پخش آهنگ تمام شد";
+      }
+    });
+  });
+  </script>
 <div id="siteGate" class="site-gate">
   <div class="gate-card">
     <div class="gate-lily"><div class="lily-bloom"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div></div>
@@ -263,8 +336,37 @@ background-size:130px 120px,170px 160px,110px 130px,190px 170px}
 <div class="tab-panel" id="panel-memories" data-panel="memories"><section id="memory-jar"><div class="section-head"><small>memory jar</small><h2>شیشه‌ی خاطره‌ها </h2><p>یه خاطره بنویس و بنداز توی شیشه؛ روی همین دستگاه می‌مونه.</p></div>
 <div class="secret"><textarea id="memoryInput" rows="3" placeholder="مثلاً اون روزی که از خنده روده‌بُر شدیم..." style="width:100%;border:1px solid #efcbd9;border-radius:14px;padding:12px;resize:vertical"></textarea><button class="btn" onclick="saveMemory()">بنداز توی شیشه </button><div id="memoryList" style="text-align:right;margin-top:18px"></div></div></section>
 <section id="bucket"><div class="section-head"><small>our wishlist</small><h2>لیست آرزوهای دونفره‌مون</h2><p>هرکدوم انجام شد تیکش رو بزن؛ می‌تونی به لیست اضافه هم بکنی.</p></div><div class="bucket"><div class="bucket-list" id="bucketList"><label class="bucket-item"><input type="checkbox"> دیدن غروب کنار هم </label><label class="bucket-item"><input type="checkbox"> رفتن به کافه‌ی جدید </label><label class="bucket-item"><input type="checkbox"> سفر یهویی </label><label class="bucket-item"><input type="checkbox"> آشپزی دونفره </label><label class="bucket-item"><input type="checkbox"> ساختن آلبوم عکس </label><label class="bucket-item"><input type="checkbox"> تماشای بارون ️</label></div><div style="display:flex;gap:8px;margin-top:12px"><input id="wishInput" placeholder="یه آرزوی تازه بنویس..." style="flex:1;min-width:0;border:1px solid #efcbd9;border-radius:14px;padding:11px"><button class="btn" onclick="addWish()">اضافه کن +</button></div><p style="text-align:center;color:#987d8a;font-size:12px">تیک‌ها در همین مرورگر ذخیره می‌شن.</p></div></section>
-<section id="playlist"><div class="section-head"><small>our little soundtrack</small><h2>گوشه‌ی موسیقی </h2><p>اسم آهنگ‌های خودتون رو اینجا بنویس و لینک قانونی یا فایل محلی رو بهش اضافه کن.</p></div>
-<div class="secret"><p> آهنگ‌هایی که یاد تو می‌افتم:</p><div id="songList" style="text-align:right;line-height:2"><div> آهنگ اول — ANXIETY </div><div> آهنگ دوم — HARVAGHT KE BOODI</div><div> آهنگ سوم — FEKR MIKONE TANHAST</div></div><p style="font-size:12px;color:#9a7e8c"></p></div></section>
+<section id="playlist">
+  <div class="section-head">
+    <small>our little soundtrack</small>
+    <h2>گوشه‌ی موسیقی</h2>
+    <p>روی هر آهنگ بزن تا پخش بشه.</p>
+  </div>
+
+  <div class="secret">
+    <p>آهنگ‌هایی که یاد تو می‌افتم:</p>
+
+    <div id="songList" style="text-align:right;line-height:2">
+
+      <button class="song-btn" onclick="playSong(0)">
+        آهنگ اول — ANXIETY
+      </button>
+
+      <button class="song-btn" onclick="playSong(1)">
+        آهنگ دوم — HARVAGHT KE BOODI
+      </button>
+
+      <button class="song-btn" onclick="playSong(2)">
+        آهنگ سوم — FEKR MIKONE TANHAST
+      </button>
+
+    </div>
+
+    <p id="songStatus" style="font-size:12px;color:#9a7e8c">
+      هنوز آهنگی پخش نشده
+    </p>
+  </div>
+</section></section>
 <section id="secret"><div class="section-head"><small>psst… secret room</small><h2>اتاق مخفی ما </h2><p>یه رمز مخصوص بین خودتون بذار.</p></div><div class="secret"><div style="font-size:38px">️</div><p>رمز ورود رو بلدی؟</p><input id="secretPass" type="password" placeholder="رمز مخفی رو وارد کن"><button class="btn" onclick="unlockSecret()">باز کردن در </button><div id="secretContent" class="secret-content">تو به اتاق مخفی رسیدی! <br>اینجا می‌تونی یه پیام خیلی خصوصی یا یه سورپرایز مخصوصش بنویسی.</div><p style="font-size:11px;color:#a78c99">رمز پیش‌فرض در کد: pinklove — حتماً خودت عوضش کن.</p></div></section></div>
 
 <div class="tab-panel" id="panel-call" data-panel="call">
